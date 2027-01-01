@@ -27,6 +27,26 @@ build/xdg-output-unstable-v1-protocol.c: $(XDG_OUTPUT) | build
 build/libsteamscale.so: src/steamscale.c build/xdg-output-unstable-v1-protocol.c build/xdg-output-unstable-v1-client-protocol.h
 	$(CC) $(CFLAGS) $(LDFLAGS) -shared -o $@ src/steamscale.c build/xdg-output-unstable-v1-protocol.c $(LDLIBS)
 
+LIB ?= build/libsteamscale.so
+TESTDIR = build/tests
+TEST_CFLAGS = -O2 -g -Wall -Wextra -fPIC
+
+$(TESTDIR)/a/libSDL3.so.0 $(TESTDIR)/b/libSDL3.so.0: tests/fakes.c
+	mkdir -p $(@D)
+	$(CC) $(TEST_CFLAGS) -DCONTENT_SCALE=$(if $(filter $(TESTDIR)/a/%,$@),1.25f,1.75f) -shared -Wl,-soname,libSDL3.so.0 -o $@ $<
+
+$(TESTDIR)/%/libclient.so: tests/client.c $(TESTDIR)/%/libSDL3.so.0
+	$(CC) $(TEST_CFLAGS) -shared -o $@ $^ '-Wl,-rpath,$$ORIGIN'
+
+$(TESTDIR)/steam: tests/host.c $(TESTDIR)/a/libclient.so $(TESTDIR)/b/libclient.so
+	$(CC) $(TEST_CFLAGS) -o $@ $< -ldl
+
+$(TESTDIR)/steamwebhelper: tests/host.c $(TESTDIR)/a/libSDL3.so.0
+	$(CC) $(TEST_CFLAGS) -o $@ $< -Wl,--no-as-needed $(TESTDIR)/a/libSDL3.so.0 '-Wl,-rpath,$$ORIGIN/a' -ldl
+
+check: $(LIB) $(TESTDIR)/steam $(TESTDIR)/steamwebhelper
+	sh tests/run.sh $(LIB) $(TESTDIR)
+
 install: all
 	install -Dm755 build/libsteamscale.so $(DESTDIR)$(LIBDIR)/steam-scale/libsteamscale.so
 	install -d $(DESTDIR)$(BINDIR)
@@ -42,4 +62,4 @@ uninstall:
 clean:
 	rm -rf build
 
-.PHONY: all install uninstall clean
+.PHONY: all check install uninstall clean
