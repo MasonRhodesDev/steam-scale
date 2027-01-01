@@ -18,6 +18,11 @@ build() {
     make
 }
 
+check() {
+    cd "$srcdir/$pkgname-$pkgver"
+    make check
+}
+
 package() {
     cd "$srcdir/$pkgname-$pkgver"
     make install PREFIX=/usr SHADOWDIR=/usr/local/bin DESTDIR="$pkgdir"

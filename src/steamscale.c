@@ -437,16 +437,20 @@ void *dlsym(void *handle, const char *name)
     return sym;
 }
 
+static void *next_sdl(const char *name)
+{
+    return next_from((void *)next_sdl, name);
+}
+
 float SDL_GetDisplayContentScale(unsigned display)
 {
-    static float (*real)(unsigned);
-    static int (*bounds)(unsigned, rect_t *);
     pthread_once(&init_once, init);
-    if (!real) real = real_dlsym(RTLD_NEXT, "SDL_GetDisplayContentScale");
+    float (*real)(unsigned) = next_sdl("SDL_GetDisplayContentScale");
+    if (!real) return 0;
     float scale = real(display);
     if (!active) return scale;
     pthread_once(&start_once, start);
-    if (!bounds) bounds = real_dlsym(RTLD_NEXT, "SDL_GetDisplayBounds");
+    int (*bounds)(unsigned, rect_t *) = next_sdl("SDL_GetDisplayBounds");
     rect_t b = {0, 0, 0, 0};
     if (!bounds || !bounds(display, &b)) return scale;
     pthread_mutex_lock(&lock);

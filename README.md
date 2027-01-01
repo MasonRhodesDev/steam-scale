@@ -24,6 +24,9 @@ Download packages from the [latest release](https://github.com/MasonRhodesDev/st
 
 Flatpak and Snap Steam are not supported.
 
+In a version such as 0.1797911173.0, the middle number is the Steam client build that the release was made for.
+The last number counts the fixes for that build.
+
 ## Use
 
 Start Steam from a terminal as before:

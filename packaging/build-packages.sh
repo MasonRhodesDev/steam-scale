@@ -6,6 +6,7 @@ nfpm_sha256=6d7f9a28b2f397934403950fcbba83f598b08d02edbe79a0815b3b4897341750
 
 cd "$(dirname "$0")/.."
 make
+make check
 make install PREFIX=/usr SHADOWDIR= DESTDIR=build/stage
 
 mkdir -p build/nfpm build/packages
