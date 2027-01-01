@@ -9,5 +9,19 @@ permissions:
   actions: write
 
 jobs:
+  steam-build:
+    name: First tag for a Steam client build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Tag and start the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh packaging/tag-steam-build.sh
+
   tag:
+    needs: steam-build
     uses: MasonRhodesDev/packaging-workflows/.github/workflows/tag-release.yml@v1
